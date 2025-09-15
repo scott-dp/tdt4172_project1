@@ -78,10 +78,9 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
-        impute_cols = []#["core_reactor_size", "harvesting_space"]
+        add_isnan_col = ["isolated_conversion_units", "shared_conversion_units", "upper_collector_height", "harvesting_space", "core_reactor_size", "ownership_type"]
         affine_transform_columns = ["nexus_rating", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
         drop_cols = []#["power_chambers", "energy_flow_design", "ambient_harvesters", "external_collectors"]#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
-        #[]"external_collectors", "energy_flow_design"]
 
         #Affine transform columns where test and train distributions differ
         for col in affine_transform_columns: 
@@ -91,11 +90,18 @@ class FinalMission:
         for col in drop_cols:
             self.train.pop(col)
             self.test.pop(col)
+        
+        self.add_isNan_columns(add_isnan_col)
 
-        for col in impute_cols:
+        for col in self.train.columns:
             self.impute_col(col)
         
-        #self.engineer_features()
+        self.engineer_features()
+    
+    def add_isNan_columns(self, columns):
+        for column in columns:
+            self.train[column + "_missing"] = self.train[column].isna().astype(int)
+            self.test[column + "_missing"] = self.test[column].isna().astype(int)
 
     def engineer_features(self):
         self.train["feat1"] = self.train["energy_footprint"]*self.train["core_reactor_size"]
