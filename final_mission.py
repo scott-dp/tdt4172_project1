@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_log_error
 import xgboost as xgb
 from sklearn.model_selection import RandomizedSearchCV
@@ -110,6 +111,11 @@ class FinalMission:
         self.train["feat2"] = self.train["vertical_alignment"]*self.train["power_chambers"]
         self.test["feat2"] = self.test["vertical_alignment"]*self.test["power_chambers"]
 
+        self.train["feat3"] = ((self.train["isolated_conversion_units_missing"]).astype(int) & (self.train["shared_conversion_units_missing"]).astype(int)).astype(int)
+        self.test["feat3"] = ((self.test["isolated_conversion_units_missing"]).astype(int) & (self.test["shared_conversion_units_missing"]).astype(int)).astype(int)
+
+
+
 
 
     def impute_col(self, col):
@@ -119,6 +125,9 @@ class FinalMission:
     
     def rmsle(self, y_true, y_pred):
         """ Root Mean Squared Logarithmic Error """
+        y_true = np.clip(np.array(y_true), a_min=0, a_max=None)
+        y_pred = np.clip(np.array(y_pred), a_min=0, a_max=None)
+
         return np.sqrt(mean_squared_log_error(y_true, y_pred))
     
     def check_rmsle(self, y_true, y_preds):
@@ -133,12 +142,12 @@ class FinalMission:
                           xgb.XGBRegressor(objective='reg:squarederror', 
                                            n_estimators = 192, subsample=0.9, learning_rate= 0.0001, random_state=102, 
                                            max_depth=8, min_child_weight=4, colsample_bytree=0.69, gamma=2.9, reg_alpha=1, reg_lambda=0.98)]
-
+        
         y_train = self.train.pop("nexus_rating")
         y_true = self.test.pop("nexus_rating")
 
         y_preds = np.zeros(shape=[len(y_true)])
-        
+
         for i, model in enumerate(model_ensemble):
             model.fit(self.train, y_train)
             self.print_feature_importance(model, self.train.columns)
@@ -148,7 +157,7 @@ class FinalMission:
 
     def print_feature_importance(self, fitted_model, features):
         model_name = fitted_model.__class__.__name__
-        importances = fitted_model.feature_importances_
+        importances = fitted_model.coef_ if isinstance(fitted_model, LinearRegression) else fitted_model.feature_importances_
         print(f"Feature importances for model {model_name}")
         for i in range(len(importances)):
             print(f"Feature {features[i]} has importance {importances[i]}")
