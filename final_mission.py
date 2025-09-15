@@ -3,8 +3,10 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_log_error
 import xgboost as xgb
+from sklearn.model_selection import RandomizedSearchCV
 from sklearn.impute import SimpleImputer
 import numpy as np
+from scipy.stats import randint, uniform
 
 class FinalMission:
     def __init__(self, train_data_path = "final_mission_train.csv", test_data_path="final_mission_test.csv"):
@@ -120,16 +122,19 @@ class FinalMission:
     def run(self):
         self.preprocess_data()
         model_weights = [0.7, 0.3]
-        model_ensemble = [RandomForestRegressor(random_state=42, max_depth=5), xgb.XGBRegressor(objective='reg:squarederror', n_estimators = 50, subsample=1.0, learning_rate= 0.001, random_state=102, max_depth=5)]
+        model_ensemble = [RandomForestRegressor(random_state=42, max_depth=9, min_samples_split=3, n_estimators=181), 
+                          xgb.XGBRegressor(objective='reg:squarederror', 
+                                           n_estimators = 192, subsample=0.9, learning_rate= 0.0001, random_state=102, 
+                                           max_depth=8, min_child_weight=4, colsample_bytree=0.69, gamma=2.9, reg_alpha=1, reg_lambda=0.98)]
 
         y_train = self.train.pop("nexus_rating")
         y_true = self.test.pop("nexus_rating")
 
         y_preds = np.zeros(shape=[len(y_true)])
-
+        
         for i, model in enumerate(model_ensemble):
             model.fit(self.train, y_train)
-            self.print_feature_importance(model, self.train.columns)
+            #self.print_feature_importance(model, self.train.columns)
             y_preds += model_weights[i]*model.predict(self.test)
 
         self.check_rmsle(y_true, y_preds)
