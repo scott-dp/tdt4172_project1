@@ -92,6 +92,13 @@ class FinalMission:
 
         for col in impute_cols:
             self.impute_col(col)
+        
+        self.engineer_features()
+
+    def engineer_features(self):
+        self.train["feat1"] = self.train["energy_footprint"]*self.train["core_reactor_size"]
+        self.test["feat1"] = self.test["energy_footprint"]*self.test["core_reactor_size"]
+
 
     def impute_col(self, col):
         self.train[col] = self.imputer.fit_transform(self.train[[col]])
