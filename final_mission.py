@@ -115,6 +115,7 @@ class FinalMission:
 
     def run(self):
         self.preprocess_data()
+        model_weights = [0.7, 0.3]
         model_ensemble = [RandomForestRegressor(random_state=42, max_depth=5), xgb.XGBRegressor(objective='reg:squarederror', n_estimators = 50, subsample=1.0, learning_rate= 0.001, random_state=102, max_depth=5)]
 
         y_train = self.train.pop("nexus_rating")
@@ -122,12 +123,10 @@ class FinalMission:
 
         y_preds = np.zeros(shape=[len(y_true)])
 
-        for model in model_ensemble:
+        for i, model in enumerate(model_ensemble):
             model.fit(self.train, y_train)
             self.print_feature_importance(model, self.train.columns)
-            y_preds += model.predict(self.test)
-        
-        y_preds /= len(model_ensemble)
+            y_preds += model_weights[i]*model.predict(self.test)
 
         self.check_rmsle(y_true, y_preds)
 
