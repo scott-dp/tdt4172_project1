@@ -72,7 +72,7 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
-        affine_transform_columns = ["nexus_rating", "power_chambers", "energy_footprint"]
+        affine_transform_columns = ["nexus_rating", "power_chambers", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
         drop_cols = []#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
         #[]"external_collectors", "energy_flow_design"]
 
