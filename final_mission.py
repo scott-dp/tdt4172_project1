@@ -122,7 +122,8 @@ class FinalMission:
     def run(self):
         self.preprocess_data()
         model_weights = [0.7, 0.3]
-        model_ensemble = [RandomForestRegressor(random_state=42, max_depth=9, min_samples_split=3, n_estimators=181), 
+        model_ensemble = [RandomForestRegressor(random_state=42, max_depth=17,min_samples_leaf=1, max_features=0.8566,
+                                                 min_samples_split=6, n_estimators=317, bootstrap=True), 
                           xgb.XGBRegressor(objective='reg:squarederror', 
                                            n_estimators = 192, subsample=0.9, learning_rate= 0.0001, random_state=102, 
                                            max_depth=8, min_child_weight=4, colsample_bytree=0.69, gamma=2.9, reg_alpha=1, reg_lambda=0.98)]
