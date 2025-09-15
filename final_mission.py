@@ -79,6 +79,10 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
+        # Count NaNs per row
+        nan_counts = self.train.isna().sum(axis=1)
+        self.train = self.train[nan_counts < 5].copy()
+
         add_isnan_col = ["isolated_conversion_units", "shared_conversion_units", "upper_collector_height", "harvesting_space", "core_reactor_size", "ownership_type"]
         affine_transform_columns = ["nexus_rating", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
         drop_cols = []#["power_chambers", "energy_flow_design", "ambient_harvesters", "external_collectors"]#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
@@ -113,10 +117,6 @@ class FinalMission:
 
         self.train["feat3"] = ((self.train["isolated_conversion_units_missing"]).astype(int) & (self.train["shared_conversion_units_missing"]).astype(int)).astype(int)
         self.test["feat3"] = ((self.test["isolated_conversion_units_missing"]).astype(int) & (self.test["shared_conversion_units_missing"]).astype(int)).astype(int)
-
-
-
-
 
     def impute_col(self, col):
         self.train[col] = self.imputer.fit_transform(self.train[[col]])
