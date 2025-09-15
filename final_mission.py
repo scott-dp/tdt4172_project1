@@ -78,9 +78,9 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
-        impute_cols = ["core_reactor_size", "harvesting_space"]
+        impute_cols = []#["core_reactor_size", "harvesting_space"]
         affine_transform_columns = ["nexus_rating", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
-        drop_cols = ["power_chambers", "energy_flow_design", "ambient_harvesters", "external_collectors"]#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
+        drop_cols = []#["power_chambers", "energy_flow_design", "ambient_harvesters", "external_collectors"]#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
         #[]"external_collectors", "energy_flow_design"]
 
         #Affine transform columns where test and train distributions differ
@@ -95,14 +95,14 @@ class FinalMission:
         for col in impute_cols:
             self.impute_col(col)
         
-        self.engineer_features()
+        #self.engineer_features()
 
     def engineer_features(self):
         self.train["feat1"] = self.train["energy_footprint"]*self.train["core_reactor_size"]
         self.test["feat1"] = self.test["energy_footprint"]*self.test["core_reactor_size"]
 
-        self.train["conversion_units"] = self.train["shared_conversion_units"]*self.train["isolated_conversion_units"]
-        self.test["conversion_units"] = self.test["shared_conversion_units"]*self.test["isolated_conversion_units"]
+        self.train["feat2"] = self.train["vertical_alignment"]*self.train["power_chambers"]
+        self.test["feat2"] = self.test["vertical_alignment"]*self.test["power_chambers"]
 
 
 
@@ -135,7 +135,7 @@ class FinalMission:
         
         for i, model in enumerate(model_ensemble):
             model.fit(self.train, y_train)
-            #self.print_feature_importance(model, self.train.columns)
+            self.print_feature_importance(model, self.train.columns)
             y_preds += model_weights[i]*model.predict(self.test)
 
         self.check_rmsle(y_true, y_preds)
