@@ -3,13 +3,16 @@ import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_log_error
 import xgboost as xgb
+from sklearn.impute import SimpleImputer
 import numpy as np
+
 class FinalMission:
     def __init__(self, train_data_path = "final_mission_train.csv", test_data_path="final_mission_test.csv"):
         self.train_data_path = train_data_path
         self.test_data_path =  test_data_path
         self.train = pd.read_csv(self.train_data_path)
         self.test = pd.read_csv(self.test_data_path)
+        self.imputer = SimpleImputer(strategy="median")
 
     def _print_feature_distributions_batch(self, features):
         n_features = len(features)
@@ -62,6 +65,7 @@ class FinalMission:
             nan_count = data[col].isna().sum()
             print(f"NaN count for column {col} is {nan_count}")
             print(f"NaN % for column {col} is {nan_count/data_len}")
+        print("------------------------------------------")
 
     def affine_transform_bad_train_column(self, feature_name):
         mean_test = self.test[feature_name].mean()
@@ -72,8 +76,9 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
-        affine_transform_columns = ["nexus_rating", "power_chambers", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
-        drop_cols = []#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
+        impute_cols = ["core_reactor_size", "harvesting_space"]
+        affine_transform_columns = ["nexus_rating", "energy_footprint", "energy_flow_design","grid_connections", "external_collectors", "isolated_conversion_units"]
+        drop_cols = ["power_chambers", "energy_flow_design", "ambient_harvesters", "external_collectors"]#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
         #[]"external_collectors", "energy_flow_design"]
 
         #Affine transform columns where test and train distributions differ
@@ -84,6 +89,14 @@ class FinalMission:
         for col in drop_cols:
             self.train.pop(col)
             self.test.pop(col)
+
+        for col in impute_cols:
+            self.impute_col(col)
+
+    def impute_col(self, col):
+        self.train[col] = self.imputer.fit_transform(self.train[[col]])
+        self.test[col] = self.imputer.fit_transform(self.test[[col]])
+
     
     def rmsle(self, y_true, y_pred):
         """ Root Mean Squared Logarithmic Error """
