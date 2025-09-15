@@ -72,23 +72,21 @@ class FinalMission:
         self.train[feature_name] = mean_test + (std_test/std_train)*(self.train[feature_name] - mean_train)
 
     def preprocess_data(self):
-        affine_transform_columns = ["nexus_rating", "power_chambers"]
-        high_nan_cols = ["ambient_harvesters", "external_collectors", "energy_flow_design"]
+        affine_transform_columns = ["nexus_rating", "power_chambers", "energy_footprint"]
+        drop_cols = []#["grid_connections", "shielded_harvesters", "ambient_harvesters", "external_collectors", "shared_conversion_units", "isolated_conversion_units", "internal_collectors"]
+        #[]"external_collectors", "energy_flow_design"]
 
         #Affine transform columns where test and train distributions differ
         for col in affine_transform_columns: 
             self.affine_transform_bad_train_column(col)
         
         #Completely remove high NaN columns
-        for col in high_nan_cols:
+        for col in drop_cols:
             self.train.pop(col)
             self.test.pop(col)
     
     def rmsle(self, y_true, y_pred):
         """ Root Mean Squared Logarithmic Error """
-        print(y_true.shape)
-        print(y_pred.shape)
-
         return np.sqrt(mean_squared_log_error(y_true, y_pred))
     
     def check_rmsle(self, y_true, y_preds):
@@ -106,10 +104,21 @@ class FinalMission:
 
         for model in model_ensemble:
             model.fit(self.train, y_train)
+            self.print_feature_importance(model, self.train.columns)
             y_preds += model.predict(self.test)
         
         y_preds /= len(model_ensemble)
 
         self.check_rmsle(y_true, y_preds)
+
+    def print_feature_importance(self, fitted_model, features):
+        model_name = fitted_model.__class__.__name__
+        importances = fitted_model.feature_importances_
+        print(f"Feature importances for model {model_name}")
+        for i in range(len(importances)):
+            print(f"Feature {features[i]} has importance {importances[i]}")
+        print("-----------------------------------------------")
+        
+
         
         
